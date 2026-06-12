@@ -65,7 +65,7 @@ container CUSA2
 	container SourceData : using = "geometries;units;classifications"
 	{
 		unit<ipoint> Landuse
-		: StorageName = "%projdir%/data/landuse/copernicus_GLC_v2_0_1_discr_class_Africa_EPSG_102022_clipped.tif"
+		: StorageName = "%CUSA2_DataDir%/landuse/copernicus_GLC_v2_0_1_discr_class_Africa_EPSG_102022_clipped.tif"
 		, StorageType = "gdal.grid"
 		, StorageReadOnly = "True"
 		, DialogData = "BaseProjection"
@@ -136,7 +136,7 @@ container CUSA2
 			parameter<string> CorridorId;
 			//
 			
-			unit<uint32> domain := ='split_union_polygon(ipolygon(SourceData/ReadSpatialData/floodsCorridorId'+CorridorId+'/inFile/geometry))'
+			unit<uint32> domain := ='bp_split_polygon(ipolygon(SourceData/ReadSpatialData/floodsCorridorId'+CorridorId+'/inFile/geometry))'
 			{
 				attribute<BaseProjection> geometry_bp (poly) := geometry[BaseProjection];
 			}
@@ -187,5 +187,13 @@ container CUSA2
 			' Sum Diff TA wFlood    : ' + replace(string(indicatoren/sum_Diff_TA_wFlood)  ,'.',',') +'<br>'
 		, StorageType = "str"
 		, storagename = "= results_folder + '/t910_cusa2_Africa_test.txt'";
+	}
+
+	container ConfigSettings
+	{
+		container Overridable
+		{
+			parameter<string> CUSA2_DataDir := '%SourceDataDir%/CUSA2';
+		}
 	}
 }

@@ -7,42 +7,42 @@ Container Geometries : using = "units"
 	unit<dpoint> BaseProjection := AfricanACEA;
 
 	// first, let's define an arbitrary regular tiling
-	unit<dpoint> proto_base_grid_1k  := gridset(BaseProjection, GetProjectionFactor(Base_grid_100m) * point(10d, 10d, BaseProjection), GetProjectionOffSet(Base_grid_100m), BaseProjection);
-	unit<dpoint> proto_base_grid_5k  := gridset(BaseProjection, GetProjectionFactor(Base_grid_100m) * point(50d, 50d, BaseProjection), GetProjectionOffSet(Base_grid_100m), BaseProjection);
-	unit<dpoint> proto_base_grid_10k := gridset(BaseProjection, GetProjectionFactor(Base_grid_100m) * point(100d, 100d, BaseProjection), GetProjectionOffSet(Base_grid_100m), BaseProjection);
+	unit<dpoint> proto_base_grid_1k  := gridset(BaseProjection, GetProjectionFactor(Base_grid_100m) * point_yx(10d, 10d, BaseProjection), GetProjectionOffSet(Base_grid_100m), BaseProjection);
+	unit<dpoint> proto_base_grid_5k  := gridset(BaseProjection, GetProjectionFactor(Base_grid_100m) * point_yx(50d, 50d, BaseProjection), GetProjectionOffSet(Base_grid_100m), BaseProjection);
+	unit<dpoint> proto_base_grid_10k := gridset(BaseProjection, GetProjectionFactor(Base_grid_100m) * point_yx(100d, 100d, BaseProjection), GetProjectionOffSet(Base_grid_100m), BaseProjection);
 	unit<ipoint> Base_grid_100m := SourceData/Landuse, DialogData = "BaseProjection"; // this domain has cardinality 82178 x 89023 = 7.315.732.094 = 6.8 GB.
-	unit<ipoint> Base_grid_1km  := range(proto_base_grid_1k, point(0i,0i,ipoint), upperbound(Base_grid_100m) / point(10i,10i,ipoint) ), DialogData = "BaseProjection"
+	unit<ipoint> Base_grid_1km  := range(proto_base_grid_1k, point_yx(0i,0i,ipoint), upperbound(Base_grid_100m) / point_yx(10i,10i,ipoint) ), DialogData = "BaseProjection"
 	{
 		attribute<int32> rownr  := pointRow(id(.));
 		attribute<bool>  uneven := mod(rownr, 2i) > 0i;
 	}
-	unit<ipoint> Base_grid_5km  := range(proto_base_grid_5k, point(0i,0i,ipoint), upperbound(Base_grid_100m) / point(50i,50i,ipoint) ), DialogData = "BaseProjection"
+	unit<ipoint> Base_grid_5km  := range(proto_base_grid_5k, point_yx(0i,0i,ipoint), upperbound(Base_grid_100m) / point_yx(50i,50i,ipoint) ), DialogData = "BaseProjection"
 	{
 		attribute<int32> rownr  := pointRow(id(.));
 		attribute<bool>  uneven := mod(rownr, 2i) > 0i;
 	}
-	unit<ipoint> Base_grid_10km  := range(proto_base_grid_10k, point(0i,0i,ipoint), upperbound(Base_grid_100m) / point(100i,100i,ipoint) ), DialogData = "BaseProjection"
+	unit<ipoint> Base_grid_10km  := range(proto_base_grid_10k, point_yx(0i,0i,ipoint), upperbound(Base_grid_100m) / point_yx(100i,100i,ipoint) ), DialogData = "BaseProjection"
 	{
 		attribute<int32> rownr  := pointRow(id(.));
 		attribute<bool>  uneven := mod(rownr, 2i) > 0i;
 	}
-	parameter<Base_grid_100m> TileSize   := Point(4096i, 4096i, Base_grid_100m);
-	parameter<Base_grid_100m> TileOffset := Point(   0i,    0i, Base_grid_100m);
+	parameter<Base_grid_100m> TileSize   := point_yx(4096i, 4096i, Base_grid_100m);
+	parameter<Base_grid_100m> TileOffset := point_yx(   0i,    0i, Base_grid_100m);
 	
 	unit<ipoint> RegularTiledRaster := TiledUnit(TileSize); // this defines a regular tiling of 21x22 
 	
 	unit<spoint>  Tile := gridset(Base_grid_100m, TileSize, TileOffset, spoint), FreeData = "False"
 	{
-		attribute<Base_grid_100m> LB           := min(SourceData/Landuse/RT_StudyAreaSelection/nr_OrgEntity, SourceData/Landuse/RT_StudyAreaSelection/nr_OrgEntity[.]);
-		attribute<Base_grid_100m> UB           := max(SourceData/Landuse/RT_StudyAreaSelection/nr_OrgEntity, SourceData/Landuse/RT_StudyAreaSelection/nr_OrgEntity[.])+point(1i, 1i);
+		attribute<Base_grid_100m> LB           := min(SourceData/Landuse/RT_StudyAreaSelection/org_rel, SourceData/Landuse/RT_StudyAreaSelection/org_rel[.]);
+		attribute<Base_grid_100m> UB           := max(SourceData/Landuse/RT_StudyAreaSelection/org_rel, SourceData/Landuse/RT_StudyAreaSelection/org_rel[.])+point_yx(1i, 1i);
 		attribute<bool>            HasStudyArea := any(SourceData/Landuse/RT_IsStudyArea, mapping(RegularTiledRaster, .));
 	}
 
-	unit<uint32> StudyAreaTile_Select := subset(Tile/HasStudyArea) // this selects 219 of the (21 x 22) (409.6 km)^2 tiles, which is 47%
+	unit<uint32> StudyAreaTile_Select := select_with_org_rel(Tile/HasStudyArea) // this selects 219 of the (21 x 22) (409.6 km)^2 tiles, which is 47%
 	{
 		// as some regular tiles are cut on local boundedness of the study area, only 2,879,156,535 / 7,315,732,094 = 39.36% of the original extent is selected.
-		attribute<Base_grid_100m> LB := Tile/LB[nr_OrgEntity];
-		attribute<Base_grid_100m> UB := Tile/UB[nr_OrgEntity];
+		attribute<Base_grid_100m> LB := Tile/LB[org_rel];
+		attribute<Base_grid_100m> UB := Tile/UB[org_rel];
 	}
 	unit<uint32> StudyAreaTile_Create := StudyAreaTile_Select, StorageName = "%projdir%/data/StudyAreaTiles_new.dbf" // decouple by renaming this file when produced
 	{
@@ -57,13 +57,13 @@ Container Geometries : using = "units"
 	{
 		attribute<int32>            LB_X;
 		attribute<int32>            LB_y;
-		attribute<Base_grid_100m>  LB    := point(LB_y, LB_x, Base_grid_100m);
+		attribute<Base_grid_100m>  LB    := point_yx(LB_y, LB_x, Base_grid_100m);
 		attribute<Base_grid_1km>   LB1k  := LB[Base_grid_1km];
 		attribute<Base_grid_5km>   LB5k	 := LB[Base_grid_5km];
 		attribute<Base_grid_10km>  LB10k := LB[Base_grid_10km];
 		attribute<int32>            UB_X;
 		attribute<int32>            UB_y;
-		attribute<Base_grid_100m>  UB    := point(UB_y, UB_x, Base_grid_100m);
+		attribute<Base_grid_100m>  UB    := point_yx(UB_y, UB_x, Base_grid_100m);
 		attribute<Base_grid_1km>   UB1k  := UB[Base_grid_1km];
 		attribute<Base_grid_5km>   UB5k  := UB[Base_grid_5km];
 		attribute<Base_grid_10km>  UB10k := UB[Base_grid_10km];
@@ -77,8 +77,8 @@ Container Geometries : using = "units"
 		attribute<int32> pcol10k:= pointcol(id(.)) / int32(10);
 		attribute<int32> prow10k:= pointrow(id(.)) / int32(10);
 		attribute<SelectedTiledRaster1k>   m1k_rel: = id(.); 
-		attribute<SelectedTiledRaster5k>   m5k_rel: = point(prow5k, pcol5k, SelectedTiledRaster5k); 
-		attribute<SelectedTiledRaster10k>  m10k_rel: = point(prow10k, pcol10k, SelectedTiledRaster10k); 
+		attribute<SelectedTiledRaster5k>   m5k_rel: = point_yx(prow5k, pcol5k, SelectedTiledRaster5k); 
+		attribute<SelectedTiledRaster10k>  m10k_rel: = point_yx(prow10k, pcol10k, SelectedTiledRaster10k); 
 	}
 	unit<ipoint> SelectedTiledRaster5k  := TiledUnit(StudyAreaTile/LB5k, StudyAreaTile/UB5k), DialogData = "BaseProjection"; // only selected full tiles in domain.
 	unit<ipoint> SelectedTiledRaster10k := TiledUnit(StudyAreaTile/LB10k, StudyAreaTile/UB10k), DialogData = "BaseProjection"; // only selected full tiles in domain.
@@ -103,18 +103,18 @@ Container Geometries : using = "units"
 		attribute<BaseProjection>        BP_LB   := lower_bound(geometry);
 		attribute<BaseProjection>        BP_UB   := upper_bound(geometry);
 		attribute<SelectedTiledRaster>   ST_LB   := BP_LB[SelectedTiledRaster];
-		attribute<SelectedTiledRaster>   ST_UB   := BP_UB[SelectedTiledRaster] + Point(1i, 1i);
+		attribute<SelectedTiledRaster>   ST_UB   := BP_UB[SelectedTiledRaster] + point_yx(1i, 1i);
 		attribute<SelectedTiledRaster1k> ST_LB1k := BP_LB[SelectedTiledRaster1k];
-		attribute<SelectedTiledRaster1k> ST_UB1k := BP_UB[SelectedTiledRaster1k] + Point(1i, 1i);
+		attribute<SelectedTiledRaster1k> ST_UB1k := BP_UB[SelectedTiledRaster1k] + point_yx(1i, 1i);
 		attribute<SelectedTiledRaster5k> ST_LB5k := BP_LB[SelectedTiledRaster5k];
-		attribute<SelectedTiledRaster5k> ST_UB5k := BP_UB[SelectedTiledRaster5k] + Point(1i, 1i);
+		attribute<SelectedTiledRaster5k> ST_UB5k := BP_UB[SelectedTiledRaster5k] + point_yx(1i, 1i);
 		attribute<SelectedTiledRaster10k>ST_LB10k:= BP_LB[SelectedTiledRaster10k];
-		attribute<SelectedTiledRaster10k>ST_UB10k:= BP_UB[SelectedTiledRaster10k] + Point(1i, 1i);
+		attribute<SelectedTiledRaster10k>ST_UB10k:= BP_UB[SelectedTiledRaster10k] + point_yx(1i, 1i);
 		
 		container V := for_each_nedv(name, String(ID(.))+'[..]', void, .);
 	}
 	
-	unit<uint32> Corridors := select_afew(Corridors0, Corridors0/name == 'Abidjan_Ouagadougou' )
+	unit<uint32> Corridors := select_with_attr_by_org_rel(Corridors0, Corridors0/name == 'Abidjan_Ouagadougou' )
 	{
 		container V := for_each_nedv(name, String(ID(.))+'[..]', void, .);
 	}
@@ -137,14 +137,14 @@ Container Geometries : using = "units"
 			attribute<BaseProjection> UB   := upper_bound(geometry);
 			
 			attribute<BaseProjection> UpperRight  := UB;
-			attribute<BaseProjection> UpperLeft   := point(PointRow(UB),PointCol(LB),BaseProjection);
-			attribute<BaseProjection> LowerRight  := point(PointRow(LB),PointCol(UB),BaseProjection);
+			attribute<BaseProjection> UpperLeft   := point_yx(PointRow(UB),PointCol(LB),BaseProjection);
+			attribute<BaseProjection> LowerRight  := point_yx(PointRow(LB),PointCol(UB),BaseProjection);
 			attribute<BaseProjection> LowerLeft   := LB;
 			
-			attribute<BaseProjection> UpperRight_ext  := point(PointRow(UB)+BoundingBoxBufferSize,PointCol(UB)+BoundingBoxBufferSize,BaseProjection);
-			attribute<BaseProjection> UpperLeft_ext   := point(PointRow(UB)+BoundingBoxBufferSize,PointCol(LB)-BoundingBoxBufferSize,BaseProjection);
-			attribute<BaseProjection> LowerRight_ext  := point(PointRow(LB)-BoundingBoxBufferSize,PointCol(UB)+BoundingBoxBufferSize,BaseProjection);
-			attribute<BaseProjection> LowerLeft_ext   := point(PointRow(LB)-BoundingBoxBufferSize,PointCol(LB)-BoundingBoxBufferSize,BaseProjection);
+			attribute<BaseProjection> UpperRight_ext  := point_yx(PointRow(UB)+BoundingBoxBufferSize,PointCol(UB)+BoundingBoxBufferSize,BaseProjection);
+			attribute<BaseProjection> UpperLeft_ext   := point_yx(PointRow(UB)+BoundingBoxBufferSize,PointCol(LB)-BoundingBoxBufferSize,BaseProjection);
+			attribute<BaseProjection> LowerRight_ext  := point_yx(PointRow(LB)-BoundingBoxBufferSize,PointCol(UB)+BoundingBoxBufferSize,BaseProjection);
+			attribute<BaseProjection> LowerLeft_ext   := point_yx(PointRow(LB)-BoundingBoxBufferSize,PointCol(LB)-BoundingBoxBufferSize,BaseProjection);
 			
 			parameter<m> BoundingBoxBufferSize := convert(ModelParameters/BoundingBoxBufferSize, m);
 			

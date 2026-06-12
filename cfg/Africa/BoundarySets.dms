@@ -13,22 +13,22 @@ Container BoundarySets: Using = "MetaData;"
 			}
 			// unit<uint16> Set16 := range(uint16, 0s, uint16(#Set32))
 			// {
-				// attribute<geometries/BaseProjection>    Geometry (poly)  := Set32/Geometry[Nr_OrgEntity];
-				// attribute<string>                       ZoneId           := Set32/ZoneId[Nr_OrgEntity];
-				// attribute<Set32>                        Nr_OrgEntity     := id(.)[Set32];
+				// attribute<geometries/BaseProjection>    Geometry (poly)  := Set32/Geometry[org_rel];
+				// attribute<string>                       ZoneId           := Set32/ZoneId[org_rel];
+				// attribute<Set32>                        org_rel     := id(.)[Set32];
 				// attribute<string>                       Label            := zoneId;
 			// }
 		}
 		// Container MozaikRegions {
-			// unit<uint32> Set32: expr = "subset(RunRegions/Set32/select)" {
-				// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "RunRegions/Set32/Geometry[Nr_OrgEntity]";
-				// attribute<string> 						zoneId: 			expr = "RunRegions/Set32/Geometry/Code[Nr_OrgEntity]";
+			// unit<uint32> Set32: expr = "select_with_org_rel(RunRegions/Set32/select)" {
+				// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "RunRegions/Set32/Geometry[org_rel]";
+				// attribute<string> 						zoneId: 			expr = "RunRegions/Set32/Geometry/Code[org_rel]";
 				// attribute<string>						Label:				expr = "zoneId";
 			// }
 			// unit<uint16> Set16: expr = "range(uint16, uint16(0), uint16(#Set32))" {
-				// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "Set32/Geometry[Nr_OrgEntity]";
-				// attribute<string> 						ZoneId: 			expr = "Set32/ZoneId[Nr_OrgEntity]";
-				// attribute<Set32> 						Nr_OrgEntity: 		expr = "id(.)[Set32]";
+				// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "Set32/Geometry[org_rel]";
+				// attribute<string> 						ZoneId: 			expr = "Set32/ZoneId[org_rel]";
+				// attribute<Set32> 						org_rel: 		expr = "id(.)[Set32]";
 				// attribute<string>						Label:				expr = "zoneId";
 			// }
 		// }
@@ -77,9 +77,9 @@ Container BoundarySets: Using = "MetaData;"
 			attribute<string>                    Label           := zoneId;
 		}
 		// unit<uint16> Set16: expr = "range(uint16, uint16(0), uint16(#Set32))" {
-			// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "Set32/Geometry[Nr_OrgEntity]";
-			// attribute<string> 						ZoneId: 			expr = "Set32/ZoneId[Nr_OrgEntity]";
-			// attribute<Set32> 						Nr_OrgEntity: 		expr = "id(.)[Set32]";
+			// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "Set32/Geometry[org_rel]";
+			// attribute<string> 						ZoneId: 			expr = "Set32/ZoneId[org_rel]";
+			// attribute<Set32> 						org_rel: 		expr = "id(.)[Set32]";
 			// attribute<string>						Label:				expr = "zoneId";
 		// }
 	}
@@ -96,18 +96,18 @@ Container BoundarySets: Using = "MetaData;"
 			)
 		{
 			unit<uint32> OrgUnitRef  := SourceData/BoundarySets/BoundaryDomains/RunRegions;
-			unit<uint32> SelectedSet := subset(id(OrgUnitRef) = RunRegionId)
+			unit<uint32> SelectedSet := select_with_org_rel(id(OrgUnitRef) = RunRegionId)
 			{
-				attribute<geometries/BaseProjection>  Geometry (poly) := OrgUnitRef/Geometry[Nr_OrgEntity];
-				attribute<OrgUnitRef>                 OrgRef          := Nr_OrgEntity;
-				attribute<string>                     ZoneId          := string(id(OrgUnitRef))[Nr_OrgEntity];
+				attribute<geometries/BaseProjection>  Geometry (poly) := OrgUnitRef/Geometry[org_rel];
+				attribute<OrgUnitRef>                 OrgRef          := org_rel;
+				attribute<string>                     ZoneId          := string(id(OrgUnitRef))[org_rel];
 			}
 			// unit<uint16> SelectedSet16: expr = "range(uint16, uint16(0), uint16(#SelectedSet))"
 			// {
-				// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "SelectedSet/Geometry[Nr_OrgEntity]";
-				// attribute<string> 						ZoneId: 			expr = "SelectedSet/ZoneId[Nr_OrgEntity]";
-				// attribute<SelectedSet> 					Nr_OrgEntity: 		expr = "id(.)[SelectedSet]";
-				// attribute<OrgUnitRef>					OrgRef:				expr = "SelectedSet/Nr_OrgEntity[Nr_OrgEntity]";
+				// attribute<geometries/BaseProjection> 	Geometry (poly): 	expr = "SelectedSet/Geometry[org_rel]";
+				// attribute<string> 						ZoneId: 			expr = "SelectedSet/ZoneId[org_rel]";
+				// attribute<SelectedSet> 					org_rel: 		expr = "id(.)[SelectedSet]";
+				// attribute<OrgUnitRef>					OrgRef:				expr = "SelectedSet/org_rel[org_rel]";
 			// }
 		}
 		container UnitSets := 
@@ -140,18 +140,18 @@ Container BoundarySets: Using = "MetaData;"
 		unit<uint32> OrgUnitRef  := = 'BaseData/BoundarySets/BoundaryDomains/'+ MetaData/BoundarySets/Name[BoundarySetId];
 		unit<uint32> OverlayRef  := = 'BaseData/BoundarySets/Overlays/'+ MetaData/BoundarySets/Name[BoundarySetId];
 		
-		unit<uint32> SelectedSet := subset(OverlayRef/second_rel = RunRegionId)
+		unit<uint32> SelectedSet := select_with_org_rel(OverlayRef/second_rel = RunRegionId)
 		{
-			attribute<geometries/BaseProjection> Geometry (poly) := (OverlayRef/Geometry[Nr_OrgEntity])[geometries/BaseProjection];
-			attribute<OrgUnitRef>                OrgRef          := OverlayRef/first_rel[Nr_OrgEntity];
+			attribute<geometries/BaseProjection> Geometry (poly) := (OverlayRef/Geometry[org_rel])[geometries/BaseProjection];
+			attribute<OrgUnitRef>                OrgRef          := OverlayRef/first_rel[org_rel];
 			attribute<string>                    ZoneId          := OrgUnitRef/ZoneId[OrgRef];
 		}
 		// unit<uint16> SelectedSet16 := range(uint16, 0s, uint16(#SelectedSet))
 		// {
-			// attribute<geometries/BaseProjection>  Geometry (poly) := SelectedSet/Geometry[Nr_OrgEntity];
-			// attribute<string>                     ZoneId          := SelectedSet/ZoneId[Nr_OrgEntity];
-			// attribute<SelectedSet>                Nr_OrgEntity    := id(.)[SelectedSet];
-			// attribute<OrgUnitRef>                 OrgRef          := SelectedSet/OrgRef[Nr_OrgEntity];
+			// attribute<geometries/BaseProjection>  Geometry (poly) := SelectedSet/Geometry[org_rel];
+			// attribute<string>                     ZoneId          := SelectedSet/ZoneId[org_rel];
+			// attribute<SelectedSet>                org_rel    := id(.)[SelectedSet];
+			// attribute<OrgUnitRef>                 OrgRef          := SelectedSet/OrgRef[org_rel];
 		// }
 	}
 }

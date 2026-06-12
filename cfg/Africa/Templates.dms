@@ -538,8 +538,8 @@ Container Templates  : using = "units;Geometries;classifications"
 				
 				// attribute<NodeSet> OrgZone  (Org)  := rlookup(Org/geometry, NodeSet/Values);
 				// attribute<NodeSet> DestZone (Dest) := rlookup(Dest/geometry, NodeSet/Values);
-				// attribute<NodeSet> PopulatedOrgZone (Populated_Org):= OrgZone[Populated_Org/Nr_OrgEntity];
-				// attribute<NodeSet> PopulatedDestZone (Populated_Dest):= DestZone[Populated_Dest/Nr_OrgEntity];
+				// attribute<NodeSet> PopulatedOrgZone (Populated_Org):= OrgZone[Populated_Org/org_rel];
+				// attribute<NodeSet> PopulatedDestZone (Populated_Dest):= DestZone[Populated_Dest/org_rel];
 
 				attribute<FinalNodeSet>                    PopulatedOrgZone  (Populated_Orgs_ConnectedToNetwork) := OrgNode_rel[Populated_Orgs_ConnectedToNetwork/org_rel];
 				attribute<FinalNodeSet>                    PopulatedDestZone (Populated_Dests_ConnectedToNetwork):= DestNode_rel[Populated_Dests_ConnectedToNetwork/org_rel];
@@ -590,8 +590,8 @@ Container Templates  : using = "units;Geometries;classifications"
 			}
 			
 			unit<uint64> Full_Traveltime_Matrix := 
-				// dijkstra_m64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel'
-				dijkstra_m64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);od:impedance,OrgZone_rel,DstZone_rel'
+				// impedance_matrix_od64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel'
+				impedance_matrix_od64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);od:impedance,OrgZone_rel,DstZone_rel'
 					, FinalLinkSet/Impedance
 					, FinalLinkSet/F1
 					, FinalLinkSet/F2
@@ -609,7 +609,7 @@ Container Templates  : using = "units;Geometries;classifications"
 			
 			
 			unit<uint64> Allocation_Matrix := 
-				dijkstra_m64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel,LinkSet'
+				impedance_matrix_od64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel,LinkSet'
 					, FinalLinkSet/Impedance
 					, FinalLinkSet/F1
 					, FinalLinkSet/F2
@@ -696,7 +696,7 @@ Container Templates  : using = "units;Geometries;classifications"
 				}
 				
 				
-				attribute<km_hr>          Speed_Normal   := MakeDefined(LinesToConnect/Speed[Nr_OrgEntity], Classifications/SpeedStats/Connector_Speed);
+				attribute<km_hr>          Speed_Normal   := MakeDefined(LinesToConnect/Speed[org_rel], Classifications/SpeedStats/Connector_Speed);
 				attribute<km_hr>          Speed_Flooded  := rjoin(id(.),DetermineFloodedRoads/Sequence_rel, DetermineFloodedRoads/IsInFloodedArea) ? ModelParameters/FloodedSpeed : Speed_Normal;
 				attribute<km_hr>          Speed          := =Version == 'Original' 
 																	? 'Speed_Normal'
@@ -705,7 +705,7 @@ Container Templates  : using = "units;Geometries;classifications"
 				attribute<km>             Length_km      := convert(arc_length(Geometry, m), km);
 				attribute<BaseProjection> FromPoint      := first_point(Geometry);
 				attribute<BaseProjection> ToPoint        := last_point(Geometry);
-				attribute<min_f>          Impedance      := IsDefined(Nr_OrgEntity) ? convert(Length_km / Speed, min_f) : max_elem(convert(Length_km / Speed, min_f), 1d); // impedance in minutes
+				attribute<min_f>          Impedance      := IsDefined(org_rel) ? convert(Length_km / Speed, min_f) : max_elem(convert(Length_km / Speed, min_f), 1d); // impedance in minutes
 				
 				unit<uint32> PointSet := union_unit(., .)
 				{
@@ -716,8 +716,8 @@ Container Templates  : using = "units;Geometries;classifications"
 				
 				attribute<NodeSet> OrgZone  (Org)  := rlookup(Org/geometry, NodeSet/Values);
 				attribute<NodeSet> DestZone (Dest) := rlookup(Dest/geometry, NodeSet/Values);
-				attribute<NodeSet> PopulatedOrgZone (Populated_Org):= OrgZone[Populated_Org/Nr_OrgEntity];
-				attribute<NodeSet> PopulatedDestZone (Populated_Dest):= DestZone[Populated_Dest/Nr_OrgEntity];
+				attribute<NodeSet> PopulatedOrgZone (Populated_Org):= OrgZone[Populated_Org/org_rel];
+				attribute<NodeSet> PopulatedDestZone (Populated_Dest):= DestZone[Populated_Dest/org_rel];
 				attribute<NodeSet> F1              := rlookup(FromPoint, NodeSet/Values);
 				attribute<NodeSet> F2              := rlookup(ToPoint, NodeSet/Values);
 			}
@@ -726,7 +726,7 @@ Container Templates  : using = "units;Geometries;classifications"
 			
 		
 			unit<uint64> Full_Traveltime_Matrix := 
-				dijkstra_m64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel'
+				impedance_matrix_od64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel'
 					, ConnectedNetworkToCentroids/Impedance
 					, ConnectedNetworkToCentroids/F1
 					, ConnectedNetworkToCentroids/F2
@@ -744,7 +744,7 @@ Container Templates  : using = "units;Geometries;classifications"
 			
 			
 			unit<uint64> Allocation_Matrix := 
-				dijkstra_m64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel,LinkSet'
+				impedance_matrix_od64('bidirectional;startPoint(Node_rel);endPoint(Node_rel);cut(OrgZone_max_imp);alternative(link_imp):alt_imp;od:impedance,OrgZone_rel,DstZone_rel,LinkSet'
 					, ConnectedNetworkToCentroids/Impedance
 					, ConnectedNetworkToCentroids/F1
 					, ConnectedNetworkToCentroids/F2
@@ -790,8 +790,8 @@ Container Templates  : using = "units;Geometries;classifications"
 				attribute<BaseProjection> FromPoint      := first_point(Geometry);
 				attribute<BaseProjection> ToPoint        := last_point(Geometry);
 				
-				attribute<km_hr>          Speed          := MakeDefined(LinesToConnect/Speed[Nr_OrgEntity], Classifications/SpeedStats/Connector_Speed);
-				attribute<min_f>          Impedance      := IsDefined(Nr_OrgEntity) ? convert(Length_km / Speed, min_f) : max_elem(convert(Length_km / Speed, min_f), 1d); // impedance in minutes
+				attribute<km_hr>          Speed          := MakeDefined(LinesToConnect/Speed[org_rel], Classifications/SpeedStats/Connector_Speed);
+				attribute<min_f>          Impedance      := IsDefined(org_rel) ? convert(Length_km / Speed, min_f) : max_elem(convert(Length_km / Speed, min_f), 1d); // impedance in minutes
 				
 				unit<uint32> PointSet := union_unit(., .)
 				{
@@ -807,7 +807,7 @@ Container Templates  : using = "units;Geometries;classifications"
 			}
 		
 			attribute<float64> TravelTimeToNearestDest (ConnectedNetwork/NodeSet) := 
-				dijkstra_s('bidirectional;startPoint(Node_rel)'
+				impedance_table('bidirectional;startPoint(Node_rel)'
 					, ConnectedNetwork/Impedance
 					, ConnectedNetwork/F1
 					, ConnectedNetwork/F2
@@ -828,7 +828,7 @@ Container Templates  : using = "units;Geometries;classifications"
 		attribute<j_grid>         j_grid_ref (ModelGrid)   := id(ModelGrid)[j_grid];
 		attribute<j_inside0>      j_inside0_ref (ModelGrid):= invert(j_inside0/org_rel)[j_grid_ref]; //bestemmingen binnen een runregion
 		attribute<j_inside>       j_inside_ref (ModelGrid) := invert(j_inside/geometry[j_grid])[j_grid_ref]; //bestemmingen binnen een runregion
-		attribute<BaseProjection> bpoint (ModelGrid)       := id(ModelGrid)[BaseProjection] + (GetProjectionFactor(ModelGrid) / point(2d, 2d, dpoint)); // manier om minder bestemminge/destinations te hebben.
+		attribute<BaseProjection> bpoint (ModelGrid)       := id(ModelGrid)[BaseProjection] + (GetProjectionFactor(ModelGrid) / point_yx(2d, 2d, dpoint)); // manier om minder bestemminge/destinations te hebben.
 		attribute<float64>        wPop (ModelGrid)         := float64(!IsNull(per_grid)) * float64(Pop); //weighted pop --> pop in runregion
 		
 		
@@ -837,8 +837,8 @@ Container Templates  : using = "units;Geometries;classifications"
 
 		unit<uint32> j_inside0 := select_uint32_with_attr_by_org_rel(j_grid, inRunRegion) // deze punten set hebben een populatie gewogen geometrie. Dus niet ruimtelijk gelijk verspreid
 		{
-			attribute<BaseProjection> orgpoint  := org_rel[BaseProjection] + (GetProjectionFactor(j_grid) / point(3d, 3d, dpoint));
-			attribute<BaseProjection> geometry  := Pj > 0d ? sum(bpoint * point(wPop,wPop,BaseProjection), j_inside0_ref) / sum(point(wPop,wPop,BaseProjection), j_inside0_ref) : orgpoint;
+			attribute<BaseProjection> orgpoint  := org_rel[BaseProjection] + (GetProjectionFactor(j_grid) / point_yx(3d, 3d, dpoint));
+			attribute<BaseProjection> geometry  := Pj > 0d ? sum(bpoint * point_yx(wPop,wPop,BaseProjection), j_inside0_ref) / sum(point_yx(wPop,wPop,BaseProjection), j_inside0_ref) : orgpoint;
 			attribute<float64>        Pj        := sum(wPop, j_inside0_ref);
 			attribute<string>          label       := 'dest'+string(id(.)), DialogType = "LabelText";
 			
@@ -852,7 +852,7 @@ Container Templates  : using = "units;Geometries;classifications"
 		
 		unit<uint32> i0 := j_inside //origins, ruimtelijk in hexagonen
 		{
-			attribute<BaseProjection>  geometry    := j_inside/geometry + (j_grid/uneven[j_inside/geometry[j_grid]] ? (GetProjectionFactor(j_grid) / point(2d, 1d, dpoint)) : (GetProjectionFactor(j_grid) / point(2d, 2d, dpoint)));
+			attribute<BaseProjection>  geometry    := j_inside/geometry + (j_grid/uneven[j_inside/geometry[j_grid]] ? (GetProjectionFactor(j_grid) / point_yx(2d, 1d, dpoint)) : (GetProjectionFactor(j_grid) / point_yx(2d, 2d, dpoint)));
 			attribute<bool>            overlap_w_j := !IsNull(rlookup(geometry, j_inside/geometry));
 			attribute<ModelGrid>       GridId      := geometry[ModelGrid];
 			attribute<string>          label       := 'org'+string(id(.)), DialogType = "LabelText";
@@ -861,8 +861,8 @@ Container Templates  : using = "units;Geometries;classifications"
 		}
 		unit<uint32> i := select_with_attr_by_cond(i0, i0/IsLand) //origins, ruimtelijk in hexagonen
 		{
-			// attribute<BaseProjection>  geometry    := i0/geometry[nr_OrgEntity];
-			// attribute<float64>         Pj          := i0/Pj[nr_OrgEntity];
+			// attribute<BaseProjection>  geometry    := i0/geometry[org_rel];
+			// attribute<float64>         Pj          := i0/Pj[org_rel];
 			// attribute<float64>         Population  := Pj;
 			// attribute<ModelGrid>       GridId      := geometry[ModelGrid];
 			// attribute<string>          label       := 'org'+string(id(.)), DialogType = "LabelText";
@@ -1111,8 +1111,8 @@ Container Templates  : using = "units;Geometries;classifications"
 		
 		// General Domain modification: if there is a row with, as zone id, the term as specified in General_indicator, the final data takes the general row values if no zone-specific value is found.
 		// Thus, to add any zone-specific exceptions, make a new row in the csv with as zone id the unique zone identifier of that zone. 
-		unit<uint32>      General_Domain              := = 'subset(Data/'+ ZoneIdField + ' = General_indicator)';
-		container         General_Data                := for_each_nedv(Field/Name, 'Data/'+Field/Name+'[General_Domain/Nr_OrgEntity]',General_Domain,string);
+		unit<uint32>      General_Domain              := = 'select_with_org_rel(Data/'+ ZoneIdField + ' = General_indicator)';
+		container         General_Data                := for_each_nedv(Field/Name, 'Data/'+Field/Name+'[General_Domain/org_rel]',General_Domain,string);
 		parameter<bool>   General_Domain_Available    := #General_Domain > 0;
 		
 		attribute<Domain> DomainRefField (TargetUnit) := = 'rlookup(trim(UpperCase(TargetUnit/ZoneId)), trim(UpperCase(Data/'+ ZoneIdField +')))';
